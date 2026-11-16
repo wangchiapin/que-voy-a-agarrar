@@ -683,6 +683,7 @@ tw:{title:'我要放哪裡？',sub:'聽句子，把東西放到家裡對的地�
  ph_go:'帶著它，點地圖走到目的地',ph_pos:'選出位置',ph_item:'選出要放的東西',
  here:'這裡是',nothing:'走到家具旁邊再停下來',
  win:'過關了！',lose:'愛心用完了',score:'分數',acc:'正確率',review:'需要複習的詞',again:'再玩一次',menu:'關卡選單',next:'下一級',
+ share:'分享成績',shareCopied:'已複製',shareFail:'複製失敗',
  board:'排行榜',loading:'載入中…',yourname:'你的名字',needname:'請先輸入名字',save:'存入排行榜',saved:'已存入',nobody:'還沒有紀錄',localnote:'（本機排行榜）',
  howto:['聽（或看）句子','先選出要放的東西','帶著它，點地圖走到目的地'],quit:'離開',combo:'連擊',best:'最高'},
 cn:{title:'我要放哪里？',sub:'听句子，把东西放到家里对的地方',newhouse:'每次的家都不一样',play:'开始游戏',settings:'设定',levels:'选择关卡',back:'返回',
@@ -697,6 +698,7 @@ cn:{title:'我要放哪里？',sub:'听句子，把东西放到家里对的地�
  ph_go:'带着它，点地图走到目的地',ph_pos:'选出位置',ph_item:'选出要放的东西',
  here:'这里是',nothing:'走到家具旁边再停下来',
  win:'过关了！',lose:'爱心用完了',score:'分数',acc:'正确率',review:'需要复习的词',again:'再玩一次',menu:'关卡选单',next:'下一级',
+ share:'分享成绩',shareCopied:'已复制',shareFail:'复制失败',
  board:'排行榜',loading:'载入中…',yourname:'你的名字',needname:'请先输入名字',save:'存入排行榜',saved:'已存入',nobody:'还没有记录',localnote:'（本机排行榜）',
  howto:['听（或看）句子','先选出要放的东西','带着它，点地图走到目的地'],quit:'离开',combo:'连击',best:'最高'},
 es:{title:'¿Dónde lo pongo?',sub:'Escucha la frase y pon el objeto en su lugar',newhouse:'Cada vez la casa es diferente',play:'Jugar',settings:'Ajustes',levels:'Elige un nivel',back:'Volver',
@@ -711,6 +713,7 @@ es:{title:'¿Dónde lo pongo?',sub:'Escucha la frase y pon el objeto en su lugar
  ph_go:'Llévalo: toca el mapa y camina al destino',ph_pos:'Elige la posición',ph_item:'Elige el objeto que vas a poner',
  here:'Aquí está',nothing:'Párate junto a un mueble',
  win:'¡Nivel superado!',lose:'Te quedaste sin corazones',score:'Puntos',acc:'Aciertos',review:'Para repasar',again:'Jugar otra vez',menu:'Menú de niveles',next:'Siguiente nivel',
+ share:'Compartir resultado',shareCopied:'Copiado',shareFail:'No se pudo copiar',
  board:'Clasificación',loading:'Cargando…',yourname:'Tu nombre',needname:'Escribe tu nombre primero',save:'Guardar',saved:'Guardado',nobody:'Aún no hay registros',localnote:'(clasificación local)',
  howto:['Escucha (o lee) la frase','Elige el objeto que vas a poner','Llévalo: toca el mapa y camina al destino'],quit:'Salir',combo:'Racha',best:'Récord'},
 en:{title:'Where Do I Put It?',sub:'Listen to the sentence and put the item in the right place',newhouse:'A different home every time',play:'Play',settings:'Settings',levels:'Choose a level',back:'Back',
@@ -725,6 +728,7 @@ en:{title:'Where Do I Put It?',sub:'Listen to the sentence and put the item in t
  ph_go:'Carry it: tap the map and walk to the spot',ph_pos:'Pick the position',ph_item:'Pick the item to put away',
  here:"That's",nothing:'Stop next to a piece of furniture',
  win:'Level cleared!',lose:'Out of hearts',score:'Score',acc:'Accuracy',review:'Words to review',again:'Play again',menu:'Level menu',next:'Next level',
+ share:'Share result',shareCopied:'Copied',shareFail:'Copy failed',
  board:'Leaderboard',loading:'Loading…',yourname:'Your name',needname:'Enter your name first',save:'Save score',saved:'Saved',nobody:'No scores yet',localnote:'(local board)',
  howto:['Listen to (or read) the sentence','Pick the item to put away','Carry it: tap the map and walk to the spot'],quit:'Quit',combo:'Streak',best:'Best'}
 };
@@ -1239,7 +1243,7 @@ function renderEnd(){
    <div class="card board"><div id="board"></div>
    ${G.saved?`<div class="small" style="margin-top:8px">✓ ${esc(t('saved'))}</div>`:`<div class="row" style="margin-top:10px"><input type="text" id="nm" maxlength="12" placeholder="${esc0(plain(t('yourname')))}" value="${esc(NAME)}"><button data-a="saveScore">${esc(t('save'))}</button></div>`}</div>
    <div style="display:grid;gap:8px;margin-top:16px">${canNext?`<button class="big" data-a="lv" data-v="${G.level+1}">${esc(t('next'))} ›</button>`:''}
-   <button class="${canNext?'':'big'}" data-a="lv" data-v="${G.level}">${esc(t('again'))}</button><button class="ghost" data-a="levels">${esc(t('menu'))}</button></div>`;
+   <button class="${canNext?'':'big'}" data-a="lv" data-v="${G.level}">${esc(t('again'))}</button>${r.score>0?`<button class="ghost" id="shareBtn" data-a="share" style="border-width:2px">${esc(t('share'))}</button>`:''}<button class="ghost" data-a="levels">${esc(t('menu'))}</button></div>`;
 }
 function settingsHTML(){
   // 跟「練習時間」同樣做法：中文在上，下面小字是學生的語言（只有選「Solo chino」時不顯示）
@@ -1478,11 +1482,61 @@ async function loadBoard(){
   if(!remote&&!FIREBASE_CONFIG)el2.insertAdjacentHTML('beforeend',`<div class="small" style="margin-top:6px">${esc(t('localnote'))}</div>`);
 }
 
+
+/* =========================================================
+   分享成績（統一規則見 game-kit parts/share.js：結算畫面「再玩一次」之後、「關卡選單」之前，空心外框，0 分不顯示）
+   ========================================================= */
+/* SHARE-BEGIN（HGShare：來自 game-kit parts/share.js） */
+const HGShare = (() => {
+  async function copyText(s) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(s); return true; } } catch (e) {}
+    try {
+      const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const r = document.execCommand('copy'); ta.remove(); return !!r;
+    } catch (e) { return false; }
+  }
+  async function send({ title, text, url }) {
+    if (navigator.share) {
+      try { await navigator.share({ title, text, url }); return 'shared'; }
+      catch (e) { if (e && e.name === 'AbortError') return 'aborted'; }   // 其他錯誤改走複製
+    }
+    return (await copyText(text + '\n' + url)) ? 'copied' : 'failed';
+  }
+  return { copyText, send };
+})();
+/* SHARE-END */
+const SHARE_URL='https://wangchiapin.github.io/que-voy-a-agarrar/?ref=share';   // 公開頁＋分享記號
+const SHARE_MSG={
+  tw:(p,n,st,lv)=>(p||'我')+'在「我要放哪裡？」第 '+lv+' 關拿了 '+n+' 分、'+st+' 顆星！你也來試試',
+  cn:(p,n,st,lv)=>(p||'我')+'在「我要放哪里？」第 '+lv+' 关拿了 '+n+' 分、'+st+' 颗星！你也来试试',
+  es:(p,n,st,lv)=>(p?p+' consiguió':'¡Conseguí')+' '+n+' puntos y '+st+' estrellas en el nivel '+lv+' de «¿Dónde lo pongo?»'+(p?'':'!')+' Inténtalo tú también',
+  en:(p,n,st,lv)=>(p?p+' scored':'I scored')+' '+n+' points and '+st+' stars on level '+lv+' of "Where Do I Put It?"! Try it too'
+};
+let shareBusy=false, shareTimer=0;
+async function doShare(){
+  if(shareBusy||!G||!G.res||G.res.score<=0)return;
+  shareBusy=true;
+  try{
+    const r0=G.res, code=S.lang==='es'?'es':S.lang==='en'?'en':(isSimp()?'cn':'tw');
+    const p=(NAME||'').trim();
+    const text=SHARE_MSG[code](p,r0.score,r0.stars,G.level);
+    const r=await HGShare.send({title:(isSimp()?'我要放哪里？':'我要放哪裡？')+' · ¿Dónde lo pongo?',text,url:SHARE_URL});
+    if(r==='copied'||r==='failed'){
+      const b=document.getElementById('shareBtn'); if(b)b.innerHTML=esc(t(r==='copied'?'shareCopied':'shareFail'));
+      clearTimeout(shareTimer);
+      shareTimer=setTimeout(()=>{shareTimer=0;const c=document.getElementById('shareBtn'); if(c)c.innerHTML=esc(t('share'));},2200);
+    }
+  }finally{shareBusy=false;}
+}
+
 // ============ 事件 ============
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]'); if(!b||b.disabled)return;
   const a=b.dataset.a,v=b.dataset.v;
   switch(a){
+    case 'share':doShare();break;
     case 'levels':screen='home';G=null;render();break;
     case 'home':screen='home';render();break;
     case 'settings':openSettings();break;
@@ -1581,6 +1635,18 @@ render();
     try { return String(Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 64); } catch (e) { return ''; }
   }
   var TZ = tzName();
+  /* ref：這個訪客是從哪裡進來的記號（例如 ?ref=share＝朋友分享的連結）。
+     只收英數字、底線、連字號，最長 16 字，統一小寫；其他一律忽略（規則也限制 1～16 字串）。
+     網址有 ?ref= 就記下並暫存在這個分頁（sessionStorage，同分頁的 iframe 讀得到、分頁關掉就消失）；
+     沒有就讀暫存。所以「首頁收到記號、遊戲頁（iframe）才寫紀錄」也記得到。 */
+  function cleanRef(x) { x = String(x == null ? '' : x).trim().toLowerCase(); return /^[a-z0-9_-]{1,16}$/.test(x) ? x : ''; }
+  function refName() {
+    var r = '';
+    try { r = cleanRef(new URLSearchParams(location.search).get('ref')); } catch (e) {}
+    try { if (r) sessionStorage.setItem('hg.ref', r); else r = cleanRef(sessionStorage.getItem('hg.ref')); } catch (e) {}
+    return r;
+  }
+  var REF = refName();
 
   function gid() { try { return (HG.gameFn ? HG.gameFn() : GAME) || GAME; } catch (e) { return GAME; } } // taiwan-life 這類共用引擎的遊戲可改寫 HGPlays.gameFn
   function day() { // 以台灣時間（UTC+8）算「哪一天」，方便老師對帳
@@ -1622,6 +1688,7 @@ render();
         var id = d + '_' + g + '_' + L.uid;
         var v = { game: g, day: d, uid: L.uid, at: L.F.serverTimestamp() };
         if (TZ) v.tz = TZ;
+        if (REF) v.ref = REF;
         return L.F.setDoc(L.F.doc(L.db, 'visits', id), v)
           .then(function () { ls(key, d); });
       }).catch(function () {});
@@ -1634,6 +1701,7 @@ render();
         var data = { game: gid(), level: mine.level, uid: L.uid, name: getName(name), day: day(),
                      startedAt: L.F.serverTimestamp(), done: false };
         if (TZ) data.tz = TZ;
+        if (REF) data.ref = REF;
         return L.F.addDoc(L.F.collection(L.db, 'plays'), data).then(function (ref) {
           mine.id = ref.id; if (mine.pendingEnd) HG._finish(mine, mine.pendingEnd);
         });
