@@ -77,3 +77,8 @@ iPhone 版 Chrome 上，頁面可以捲動時，往下捲之後有時回不到�
 - La pronunciación (pinyin y zhuyin) sigue la tabla de reglas de **GoodTeacher** (lectura de Taiwán). Cambios recientes: 鑰匙 se lee **yào shi** (ㄧㄠˋ ˙ㄕ); 枕頭 se lee **tóu**; 洗髮精 lleva **fǎ** (3.er tono). Al agregar objetos con caracteres de varias lecturas, revisa la tabla de GoodTeacher en game-kit.
 - Seis palabras se comparten con el juego 墨龍飛天: 手機 (phone), 垃圾桶 (basurero), 浴缸 (bañera), 洗髮精 (champú), 臥室 (dormitorio) y 杯子 (taza). Este juego es la referencia: si cambias una, cambia también la otra.
 - En `tests/` ya no se guardan los archivos `__pycache__`; el `.gitignore` los excluye.
+
+## 分享成績按鈕
+- 結算畫面有「分享成績」鈕（0 分不顯示）。
+- 手機開系統分享選單；裝置不支援時，改成複製一句成績和遊戲連結。
+- 分享出去的連結帶 `?ref=share`，從這個連結進來的人，遊玩紀錄會帶記號。
